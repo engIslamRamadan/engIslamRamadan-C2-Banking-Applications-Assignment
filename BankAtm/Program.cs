@@ -4,6 +4,8 @@ int pin = 1234;
 int attempts = 3;
 
 //-----------------
+
+decimal OpeningBalance = 15_000m;
 decimal balance = 15_000m;
 
 byte userChoice = 0;
@@ -18,6 +20,14 @@ int notes_100 = 30;
 
 int withdrawAmount = 0;
 int withdrwalLimit = 0;
+//-----------------
+// Deposit variables
+int depositNotes = 0;
+int acceptedNotes = 0;
+int rejectedNotes = 0;
+int denomination = 0;
+int totalDepositAmount = 0;
+int totalRejectedAmount = 0;
 
 
 
@@ -128,12 +138,7 @@ while(true)
     // Deposit
     else if (userChoice == 3)
     {
-        int depositNotes = 0;
-        int acceptedNotes = 0;
-        int rejectedNotes = 0;
-        int denomination = 0;
-        int totalDepositAmount = 0;
-        int totalRejectedAmount = 0;
+        
 
 
         Console.WriteLine("How many Banknotes do you want to deposit?");
@@ -206,5 +211,34 @@ while(true)
         }
 
 
+    }
+
+
+
+
+    else if(userChoice == 4)
+    {
+
+        
+
+
+        Console.WriteLine("========= Summary session =========\n");
+        Console.WriteLine($"Opeaning balance          : {OpeningBalance} EGP");
+        Console.WriteLine($"Total withdrawan amount   : {withdrwalLimit} EGP");
+        Console.WriteLine($"Total deposited amount    : {totalDepositAmount} EGP");
+        Console.WriteLine($"Final balance             : {balance} EGP");
+        if(balance < OpeningBalance)
+        {
+            Console.WriteLine($"Balance status           :Decreased ");
+        }
+        else if (balance > OpeningBalance)
+        {
+            Console.WriteLine($"Balance status           : Increased");
+        }
+        else
+
+            Console.WriteLine("Balance status            : Unchanged");
+
+        break;
     }
 }
