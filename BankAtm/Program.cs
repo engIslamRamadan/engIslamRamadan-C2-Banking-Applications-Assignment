@@ -1,4 +1,6 @@
-﻿int pin = 1234;
+﻿
+
+int pin = 1234;
 int attempts = 3;
 
 //-----------------
@@ -80,7 +82,7 @@ while(true)
 
             // Check if the user has enough balance
 
-            if(withdrawAmount > balance)
+            if (withdrawAmount > balance)
             {
                 Console.WriteLine("Insufficient balance.\n");
             }
@@ -88,7 +90,7 @@ while(true)
             {
 
                 withdrwalLimit += withdrawAmount;
-                if(withdrawAmount > (notes_200 * 200) + (notes_100 * 100))
+                if (withdrawAmount > (notes_200 * 200) + (notes_100 * 100))
                 {
                     Console.WriteLine("ATM does not have enough cash to dispense this amount.\n");
                 }
@@ -123,7 +125,86 @@ while(true)
 
         }
     }
+    // Deposit
+    else if (userChoice == 3)
+    {
+        int depositNotes = 0;
+        int acceptedNotes = 0;
+        int rejectedNotes = 0;
+        int denomination = 0;
+        int totalDepositAmount = 0;
+        int totalRejectedAmount = 0;
 
 
+        Console.WriteLine("How many Banknotes do you want to deposit?");
 
+        while (!(int.TryParse(Console.ReadLine(), out depositNotes)))
+        {
+
+            Console.WriteLine("Invalid input. Please enter a valid number of banknotes to deposit:");
+
+
+        }
+
+        if (totalDepositAmount >= 20_000)
+        {
+            Console.WriteLine("Deposit limit exceeded. You can only deposit up to 20,000 at a time.");
+        }
+        else
+        {
+
+            for (int i = 0; i < depositNotes; i++)
+            {
+                Console.WriteLine($"Enter the denomination of banknote {i + 1} (100 or 200):");
+                while (!int.TryParse(Console.ReadLine(), out denomination))
+                {
+                    Console.WriteLine($"Invalid input. Please enter a valid denomination {i + 1} (100 or 200):");
+                }
+
+                if (denomination == 100 || denomination == 200)
+                {
+                    totalDepositAmount += denomination;
+                    acceptedNotes++;
+                    if (denomination == 100)
+                    {
+                        notes_100++;
+                        balance += 100;
+                    }
+                    else
+                    {
+                        notes_200++;
+                        balance += 200;
+                    }
+
+
+                }
+                else
+                {
+                    rejectedNotes++;
+                    totalRejectedAmount += denomination;
+                }
+
+
+            }
+
+            if (acceptedNotes == 0)
+            {
+                Console.WriteLine("No valid banknotes were deposited.");
+
+            }
+            else
+            {
+                Console.WriteLine($"Deposit successful. Total accepted amount: {totalDepositAmount}" +
+                    $". Your new balance is: {balance}.\n");
+
+                Console.WriteLine($"Total rejected banknotes: {rejectedNotes}. " +
+                    $"Total rejected amount: {totalRejectedAmount}.\n");
+
+
+            }
+
+        }
+
+
+    }
 }
