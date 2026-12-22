@@ -147,4 +147,81 @@ if(applicationDate.Day < employmentStartDate.Day)
 }
 
 
+decimal annualRate = annualInterestRate / 100m;
+decimal monthlyRate = annualRate / 12m;
+
+
+
+//// falt interest
+
+decimal flatTotalInterest = Math.Round(
+    requestedAmount * annualRate * durationInMonths / 12m, 2
+    , MidpointRounding.AwayFromZero
+    );
+
+decimal flatTotalRepayment = requestedAmount + flatTotalInterest;
+decimal flatMonthlyinstallment = Math.Round(
+    (flatTotalRepayment / durationInMonths), 2
+    , MidpointRounding.AwayFromZero
+    );
+
+
+// Reducing balance
+
+decimal reducingMonthlyInstallment = 0m;
+if (monthlyRate == 0)
+{
+
+    reducingMonthlyInstallment = Math.Round(
+       requestedAmount / durationInMonths, 2
+       , MidpointRounding.AwayFromZero
+
+        );
+
+}
+else
+{
+
+    decimal factor = (decimal)Math.Pow((double)(1m + monthlyRate), durationInMonths);
+    decimal exactInstallment = requestedAmount * monthlyRate * factor / (factor - 1m);
+    reducingMonthlyInstallment = Math.Round(exactInstallment, 2, MidpointRounding.AwayFromZero);
+
+}
+
+
+decimal balance = requestedAmount;
+decimal reducingTotalInterest = 0m;
+
+for (int month = 1; month <= durationInMonths; month++)
+{
+    decimal interest = Math.Round(balance * monthlyRate, 2, MidpointRounding.AwayFromZero);
+    reducingTotalInterest += interest;
+
+    decimal principal = (month == durationInMonths)
+        ? balance
+        : reducingMonthlyInstallment - interest;
+
+    balance -= principal;
+}
+
+decimal reducingTotalRepayment = requestedAmount + reducingTotalInterest;
+
+
+decimal installmentdiff = Math.Abs(flatMonthlyinstallment - reducingMonthlyInstallment);
+decimal interestdiff = Math.Abs(flatTotalInterest - reducingTotalInterest);
+decimal repaymentdiff = Math.Abs(flatTotalRepayment - reducingTotalRepayment);
+
+string lowerCostPlan;
+if (reducingTotalRepayment < flatTotalRepayment)
+{
+    lowerCostPlan = "Reducing Balance";
+}
+else if (flatTotalRepayment < reducingTotalRepayment)
+{
+    lowerCostPlan = "Flat Interest";
+}
+else
+{
+    lowerCostPlan = "Both plans cost the same";
+}
 
