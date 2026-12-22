@@ -110,13 +110,41 @@ else if (annualInterestRate < 0)
     return;
 }
 
+//  formatting
+
+fullName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(fullName.Trim().ToLowerInvariant());
 
 
+email = email.Trim().ToLower();
+
+int atIndex = email.IndexOf('@');
+string provider = email.Substring(atIndex+1);
 
 
+string lastFourDigits = nationalId[^4..];
+string maskedNationalId = new string('*', 10) + lastFourDigits;
+string customerReference = $"LN-{applicationDate:yyyyMMdd}-{lastFourDigits}";
 
 
+int age = applicationDate.Year - dateOfBirth.Year;
 
+if(applicationDate.Month < dateOfBirth.Month ||
+    (applicationDate.Month == dateOfBirth.Month && applicationDate.Day < dateOfBirth.Day))
+{
+    age--;
+}
+
+
+int employmentMonths = (applicationDate.Year - employmentStartDate.Year) * 12
+
+    + (applicationDate.Month - employmentStartDate.Month);
+
+if(applicationDate.Day < employmentStartDate.Day)
+{
+
+    employmentMonths--;
+
+}
 
 
 
