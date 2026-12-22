@@ -225,3 +225,65 @@ else
     lowerCostPlan = "Both plans cost the same";
 }
 
+// ----------  Financial Assessment ----------
+decimal disposableIncomeBefore = monthlyNetIncome - monthlyLivingExpenses - existingMonthlyDebtPayments;
+decimal currentDti = (existingMonthlyDebtPayments / monthlyNetIncome) * 100m;
+decimal totalMonthlyDebtAfter = existingMonthlyDebtPayments + reducingMonthlyInstallment;
+decimal updatedDti = (totalMonthlyDebtAfter / monthlyNetIncome) * 100m;
+decimal remainingMonthlyIncome = monthlyNetIncome - monthlyLivingExpenses - totalMonthlyDebtAfter;
+
+
+// ----------  Eligibility and Risk ----------
+string rejectionReasons = "";
+
+if (age < 21 || age > 60)
+{
+    rejectionReasons += "- Customer age must be between 21 and 60 years.\n";
+}
+if (monthlyNetIncome < 5000m)
+{
+    rejectionReasons += "- Monthly net income must be at least 5,000.00 EGP.\n";
+}
+if (employmentMonths < 6)
+{
+    rejectionReasons += "- Employment duration must be at least 6 completed months.\n";
+}
+if (durationInMonths < 6 || durationInMonths > 60)
+{
+    rejectionReasons += "- Financing duration must be between 6 and 60 months.\n";
+}
+if (requestedAmount > 500000m)
+{
+    rejectionReasons += "- Requested financing amount must not exceed 500,000.00 EGP.\n";
+}
+if (updatedDti > 40m)
+{
+    rejectionReasons += "- Updated debt-to-income ratio must not exceed 40.00%.\n";
+}
+if (remainingMonthlyIncome < 2000m)
+{
+    rejectionReasons += "- Remaining monthly income must be at least 2,000.00 EGP.\n";
+}
+
+bool isApproved = rejectionReasons == "";
+string decision = isApproved ? "APPROVED" : "REJECTED";
+
+string riskLevel;
+if (updatedDti <= 20m)
+{
+    riskLevel = "Low Risk";
+}
+else if (updatedDti <= 30m)
+{
+    riskLevel = "Medium Risk";
+}
+else if (updatedDti <= 40m)
+{
+    riskLevel = "High Risk";
+}
+else
+{
+    riskLevel = "Unacceptable Risk";
+}
+
+
