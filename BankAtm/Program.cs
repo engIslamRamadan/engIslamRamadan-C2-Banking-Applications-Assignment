@@ -1,7 +1,10 @@
 ﻿
 
+
+
 int pin = 1234;
 int attempts = 3;
+bool isAuthenticated = false;
 
 //-----------------
 
@@ -19,39 +22,45 @@ int notes_100 = 30;
 //-----------------
 
 int withdrawAmount = 0;
+int originalWithdrawAmont = 0;
 int withdrwalLimit = 0;
+int remainingLimit = 0;
 //-----------------
 // Deposit variables
 int depositNotes = 0;
-int acceptedNotes = 0;
-int rejectedNotes = 0;
 int denomination = 0;
 int totalDepositAmount = 0;
 int totalRejectedAmount = 0;
 
 
-
-
-
-Console.WriteLine("Please enter your PIN:");
-
-
-if (int.TryParse(Console.ReadLine(), out int pinUserInput))
+while (attempts > 0)
 {
-   
-}
-while (pinUserInput !=pin && attempts >1)
-{
+
+    Console.WriteLine("Please enter your pin : ");
+    
+    if(int.TryParse(Console.ReadLine(),out int pinUserInput) && pinUserInput == pin)
+    {
+
+        isAuthenticated = true;
+        break;
+
+    }
 
     attempts--;
-    Console.WriteLine($"Incorrect PIN. Please try again. You have {attempts} attempts left.");
 
-    int.TryParse(Console.ReadLine(), out pinUserInput);
+    Console.WriteLine($"Icorrect PIN . Attempts left {attempts}");
 
 }
 
+if (!isAuthenticated)
+{
+    Console.WriteLine("Your ATM access has been blocked.");
+    return;
+}
 
-while(true)
+
+
+while (isAuthenticated)
 {
     Console.WriteLine(" 1. Check Balance   2. Withdraw   3. Deposit    4. Exit");
    
@@ -71,6 +80,7 @@ while(true)
     else if (userChoice == 2)
     {
 
+
         if (withdrwalLimit >= 10_000)
         {
             Console.WriteLine("You have reached your withdrawal limit for today.");
@@ -83,23 +93,34 @@ while(true)
             Console.WriteLine("Enter the amount you want to withdraw :");
 
             // Validate the withdraw amount
-            while (!(int.TryParse(Console.ReadLine(), out withdrawAmount) && (withdrawAmount >= 100 && withdrawAmount <= 5_000)))
+            while (!(int.TryParse(Console.ReadLine(), out withdrawAmount) &&
+                (withdrawAmount >= 100 && withdrawAmount <= 5_000)
+                          && withdrawAmount % 100 == 0))
+
+
             {
-                Console.WriteLine("Invalid amount. Please enter a valid amount between 100 and 5,000:");
+                Console.WriteLine("Invalid amount. Please enter a valid amount between 100 and 5,000, in multiple of 100 :");
 
 
             }
 
+            remainingLimit = 10_000 - withdrwalLimit;
+
+            if (remainingLimit <= 0)
+            {
+                Console.WriteLine($"You can only withdraw {remainingLimit} EGP today.");
+            }
+
             // Check if the user has enough balance
 
-            if (withdrawAmount > balance)
+            else if (withdrawAmount > balance)
             {
                 Console.WriteLine("Insufficient balance.\n");
             }
             else
             {
+                originalWithdrawAmont = withdrawAmount;
 
-                withdrwalLimit += withdrawAmount;
                 if (withdrawAmount > (notes_200 * 200) + (notes_100 * 100))
                 {
                     Console.WriteLine("ATM does not have enough cash to dispense this amount.\n");
@@ -121,7 +142,9 @@ while(true)
                         notes_200 -= notesToDispense200;
                         notes_100 -= notesToDispense100;
                         balance -= (notesToDispense200 * 200 + notesToDispense100 * 100);
-                        Console.WriteLine($"Please collect your cash: {notesToDispense200} x $200 and {notesToDispense100} x $100.");
+                        withdrwalLimit += originalWithdrawAmont;
+                        Console.WriteLine($"Please collect your cash: {notesToDispense200} x 200 EGP and {notesToDispense100} x 100 EGP.");
+
                         Console.WriteLine($"Your new balance is: {balance}\n");
                     }
                 }
@@ -136,87 +159,80 @@ while(true)
         }
     }
     // Deposit
+
     else if (userChoice == 3)
     {
-        
-
+        int currentDepositAmount = 0;
+        int acceptedNotes = 0;
+        int rejectedNotes = 0;
 
         Console.WriteLine("How many Banknotes do you want to deposit?");
 
-        while (!(int.TryParse(Console.ReadLine(), out depositNotes)))
+        while (!int.TryParse(Console.ReadLine(), out depositNotes) || depositNotes < 0)
         {
-
-            Console.WriteLine("Invalid input. Please enter a valid number of banknotes to deposit:");
-
-
+            Console.WriteLine("Invalid input. Please enter a valid number of banknotes:");
         }
 
-        if (totalDepositAmount >= 20_000)
+        for (int i = 0; i < depositNotes; i++)
         {
-            Console.WriteLine("Deposit limit exceeded. You can only deposit up to 20,000 at a time.");
-        }
-        else
-        {
+            Console.WriteLine($"Enter the denomination of banknote {i + 1} (100 or 200):");
 
-            for (int i = 0; i < depositNotes; i++)
+            if (!int.TryParse(Console.ReadLine(), out denomination))
             {
-                Console.WriteLine($"Enter the denomination of banknote {i + 1} (100 or 200):");
-                while (!int.TryParse(Console.ReadLine(), out denomination))
-                {
-                    Console.WriteLine($"Invalid input. Please enter a valid denomination {i + 1} (100 or 200):");
-                }
+                rejectedNotes++;
+                continue;
+            }
 
-                if (denomination == 100 || denomination == 200)
-                {
-                    totalDepositAmount += denomination;
-                    acceptedNotes++;
-                    if (denomination == 100)
-                    {
-                        notes_100++;
-                        balance += 100;
-                    }
-                    else
-                    {
-                        notes_200++;
-                        balance += 200;
-                    }
-
-
-                }
-                else
+            if (denomination == 100 || denomination == 200)
+            {
+                if (currentDepositAmount + denomination > 20_000)
                 {
                     rejectedNotes++;
                     totalRejectedAmount += denomination;
+                    continue;
                 }
 
+                currentDepositAmount += denomination;
+                totalDepositAmount += denomination;
+                acceptedNotes++;
 
-            }
-
-            if (acceptedNotes == 0)
-            {
-                Console.WriteLine("No valid banknotes were deposited.");
-
+                if (denomination == 100)
+                {
+                    notes_100++;
+                    balance += 100;
+                }
+                else
+                {
+                    notes_200++;
+                    balance += 200;
+                }
             }
             else
             {
-                Console.WriteLine($"Deposit successful. Total accepted amount: {totalDepositAmount}" +
-                    $". Your new balance is: {balance}.\n");
-
-                Console.WriteLine($"Total rejected banknotes: {rejectedNotes}. " +
-                    $"Total rejected amount: {totalRejectedAmount}.\n");
-
-
+                rejectedNotes++;
+                totalRejectedAmount += denomination;
             }
-
         }
 
+        if (acceptedNotes == 0)
+        {
+            Console.WriteLine("No valid banknotes were deposited.");
+        }
+        else
+        {
+            Console.WriteLine($"Deposit successful. Total accepted amount: {currentDepositAmount}");
+            Console.WriteLine($"Your new balance is: {balance}");
 
+            Console.WriteLine($"Total rejected banknotes: {rejectedNotes}.");
+            Console.WriteLine($"Total rejected amount: {totalRejectedAmount}.");
+        }
     }
 
 
 
 
-    else if(userChoice == 4)
+
+    else if (userChoice == 4)
     {
 
         
